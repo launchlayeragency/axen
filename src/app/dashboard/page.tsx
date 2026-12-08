@@ -1,0 +1,8 @@
+import Link from "next/link";
+import { Download, KeyRound, PackageCheck, ShoppingBag } from "lucide-react";
+import { AppHeader } from "@/components/AppHeader";
+
+export default function DashboardPage() {
+  const sections=["Overview","My Purchases","Downloads","My Licenses","Orders","Wishlist","Support","Settings"];
+  return <main className="inner-page"><AppHeader /><div className="dashboard-layout"><aside className="dashboard-sidebar"><b>Customer Area</b>{sections.map((section,i)=><Link className={i===0?"active":""} href={i===0?"/dashboard":`/dashboard/${section.toLowerCase().replaceAll(" ","-")}`} key={section}>{section}</Link>)}</aside><section className="dashboard-main"><div className="dashboard-title"><div><span>CUSTOMER DASHBOARD</span><h1>Welcome back</h1></div><button>Profile Settings</button></div><div className="dashboard-stats"><article><ShoppingBag/><span>Total Purchases<b>2</b></span></article><article><KeyRound/><span>Active Licenses<b>2</b></span></article><article><Download/><span>Available Downloads<b>4</b></span></article><article><PackageCheck/><span>Recent Orders<b>2</b></span></article></div><div className="dashboard-panels"><article><h2>Recent Orders</h2><div className="data-row"><b>#AXN-1002</b><span>Gold Scalper Pro EA</span><strong>$49.99</strong><em>Paid</em></div><div className="data-row"><b>#AXN-1001</b><span>Smart Trend EA</span><strong>$59.99</strong><em>Paid</em></div></article><article><h2>Available Downloads</h2><div className="download-row"><span>Gold Scalper Pro EA</span><button>Download</button></div><div className="download-row"><span>Smart Trend EA</span><button>Download</button></div></article></div></section></div></main>;
+}
