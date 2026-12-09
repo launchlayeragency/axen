@@ -23,6 +23,10 @@ type AdminProduct = {
 };
 
 type ProductForm = Omit<AdminProduct, "id" | "slug">;
+type ProductAssets = {
+  files: Array<{ id: string; fileName: string; sizeBytes: number }>;
+  versions: Array<{ id: string; version: string; releaseNote: string }>;
+};
 
 const emptyForm: ProductForm = {
   name: "",
@@ -49,6 +53,11 @@ export function AdminProducts() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [assetProduct, setAssetProduct] = useState<AdminProduct | null>(null);
+  const [assets, setAssets] = useState<ProductAssets>({ files: [], versions: [] });
+  const [assetVersion, setAssetVersion] = useState("");
+  const [assetReleaseNote, setAssetReleaseNote] = useState("");
+  const [uploadingAsset, setUploadingAsset] = useState(false);
 
   const loadProducts = useCallback(async () => {
     setError("");
@@ -182,6 +191,56 @@ export function AdminProducts() {
     }
   }
 
+  async function manageAssets(product: AdminProduct) {
+    setError("");
+    setAssetProduct(product);
+    try {
+      const response = await fetch(`/api/admin/products/${product.id}/files`, { cache: "no-store" });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error ?? "Unable to load product files");
+      setAssets(data as ProductAssets);
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? cause.message : "Unable to load product files");
+    }
+  }
+
+  async function uploadAsset(file: File | undefined) {
+    if (!file || !assetProduct) return;
+    setUploadingAsset(true);setError("");setNotice("");
+    const body = new FormData();
+    body.set("file", file);
+    if (assetVersion.trim() || assetReleaseNote.trim()) {
+      body.set("version", assetVersion);
+      body.set("releaseNote", assetReleaseNote);
+    }
+    try {
+      const response = await fetch(`/api/admin/products/${assetProduct.id}/files`, { method: "POST", body });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error ?? "Product file upload failed");
+      setNotice("Product file uploaded.");
+      setAssetVersion("");setAssetReleaseNote("");
+      await manageAssets(assetProduct);
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? cause.message : "Product file upload failed");
+    } finally {setUploadingAsset(false)}
+  }
+
+  async function deleteAsset(assetId: string, kind: "fileId" | "versionId") {
+    if (!assetProduct || !window.confirm("Delete this product file?")) return;
+    setError("");setNotice("");
+    try {
+      const response = await fetch(`/api/admin/products/${assetProduct.id}/files`, {
+        method: "DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({[kind]:assetId}),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error ?? "Unable to delete product file");
+      setNotice("Product file deleted.");
+      await manageAssets(assetProduct);
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? cause.message : "Unable to delete product file");
+    }
+  }
+
   return (
     <div className="admin-products-page">
       <div className="admin-products-heading">
@@ -199,10 +258,12 @@ export function AdminProducts() {
             <div className="admin-product-copy"><h3>{product.name}</h3><span>{product.category} · {product.platform} · ${product.price.toFixed(2)}</span></div>
             <span className={product.published ? "status-published" : "status-draft"}>{product.published ? "Published" : "Draft"}</span>
             <button type="button" className="admin-icon-action" aria-label={`Edit ${product.name}`} onClick={() => startEdit(product)}><Pencil size={15} /></button>
+            <button type="button" className="admin-icon-action" onClick={() => void manageAssets(product)}>Files</button>
             <button type="button" className="admin-icon-action danger" aria-label={`Delete ${product.name}`} onClick={() => void deleteProduct(product)}><Trash2 size={15} /></button>
           </article>
         ))}
       </section>
+      {assetProduct&&<section className="admin-product-form"><div className="admin-list-heading"><h2>Files for {assetProduct.name}</h2><button type="button" className="admin-cancel" onClick={()=>setAssetProduct(null)}>Close</button></div><p>Upload ZIP, EX4, EX5, MQ4, MQ5, Pine or PDF files up to 4 MB.</p><div className="admin-form-grid"><label>Version (optional)<input value={assetVersion} onChange={(event)=>setAssetVersion(event.target.value)} maxLength={40}/></label><label>Release notes (required with version)<input value={assetReleaseNote} onChange={(event)=>setAssetReleaseNote(event.target.value)} maxLength={2000}/></label></div><label className="upload-button">{uploadingAsset?"Uploading…":"Choose product file"}<input type="file" accept=".zip,.ex4,.ex5,.mq4,.mq5,.pine,.pdf" disabled={uploadingAsset} onChange={(event)=>void uploadAsset(event.target.files?.[0])}/></label><h3>Product files</h3>{assets.files.map((file)=><div className="admin-product-row" key={file.id}><span>{file.fileName} · {(file.sizeBytes/1024).toFixed(0)} KB</span><button type="button" className="admin-icon-action danger" onClick={()=>void deleteAsset(file.id,"fileId")}>Delete</button></div>)}<h3>Versions</h3>{assets.versions.map((version)=><div className="admin-product-row" key={version.id}><span>{version.version} · {version.releaseNote}</span><button type="button" className="admin-icon-action danger" onClick={()=>void deleteAsset(version.id,"versionId")}>Delete</button></div>)}</section>}
 
       <form className="admin-product-form" id="product-editor" onSubmit={saveProduct}>
         <div className="admin-list-heading"><h2>{editingId ? "Edit product" : "Add a product"}</h2>{editingId && <button className="admin-cancel" type="button" onClick={resetForm}><X size={14} /> Cancel edit</button>}</div>

@@ -1,20 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import Link from "next/link";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import {
   ArrowRight, BarChart3, Bolt,   ChevronDown,
   Headphones, Menu, Search, ShieldCheck, ShoppingCart, Star, UserRound,
   X, Zap, RefreshCw, Gem, Gift, GraduationCap, Wrench, Activity,
 } from "lucide-react";
 
-const products = [
-  { name:"Gold Scalper Pro EA", type:"MT5", extra:"XAUUSD", price:"$49.99", old:"$69.99", badge:"Best Seller", color:"gold", copy:"High-probability EA for ultra-fast execution" },
-  { name:"Smart Trend EA", type:"MT5", extra:"Multi-Asset", price:"$59.99", old:"$79.99", badge:"Popular", color:"blue", copy:"Ride the trend with smart filters & risk control" },
-  { name:"SMC FVG Indicator", type:"MT5", extra:"Multi-Asset", price:"$29.99", old:"$39.99", badge:"New", color:"purple", copy:"Smart Money Concepts with FVG detection" },
-  { name:"ORB Strategy Pro", type:"TradingView", extra:"Pine Script", price:"$24.99", old:"$34.99", badge:"Pine Script", color:"red", copy:"Opening Range Breakout for high probability trades" },
-];
+type HomeProduct = {
+  id?: string;
+  name: string;
+  slug: string;
+  platform: string;
+  extra: string;
+  price: number;
+  oldPrice: number | null;
+  badge: string;
+  color: string;
+  copy: string;
+  rating: number | null;
+  reviewCount: number;
+};
+type HomeReview = { id: string; name: string; rating: number; content: string; productName: string; productSlug: string };
 
 const categories = [
   { label:"MT5 Expert Advisors", icon:Activity },
@@ -49,12 +59,69 @@ function ProductArt({ color }: { color:string }) {
 export default function Home() {
   const [menuOpen,setMenuOpen] = useState(false);
   const [searchOpen,setSearchOpen] = useState(false);
+  const [cartCount,setCartCount] = useState<number|null>(null);
+  const [newsletterEmail,setNewsletterEmail] = useState("");
+  const [newsletterStatus,setNewsletterStatus] = useState("");
+  const [newsletterError,setNewsletterError] = useState("");
+  const [homeProducts,setHomeProducts] = useState<HomeProduct[]>([]);
+  const [productError,setProductError] = useState("");
+  const [homeReviews,setHomeReviews] = useState<HomeReview[]>([]);
+  const { user: account, loaded: accountLoaded, error: accountError, logoutError, signOut } = useCurrentUser();
+  const isAdmin = account && ["PRODUCT_MANAGER", "ADMIN", "SUPER_ADMIN"].includes(account.role);
+
+  useEffect(()=>{
+    let active=true;
+    fetch("/api/cart").then(async(response)=>{
+      if(response.status===401)return {items:[]};
+      if(!response.ok)throw new Error("Unable to load cart count");
+      return response.json() as Promise<{items:Array<{quantity:number}>}>;
+    }).then((cart)=>{if(active)setCartCount(cart.items.reduce((count,item)=>count+item.quantity,0))}).catch((error:unknown)=>{
+      if(active)console.error("Cart count request failed",error);
+    });
+    return ()=>{active=false};
+  },[]);
+
+  useEffect(()=>{
+    let active=true;
+    fetch("/api/reviews").then(async(response)=>{
+      const data=await response.json().catch(()=>null);
+      if(!response.ok)throw new Error(data?.error??"Unable to load reviews");
+      return data.reviews as HomeReview[];
+    }).then((items)=>{if(active)setHomeReviews(items)}).catch((cause:unknown)=>{
+      if(active)console.error("Published reviews could not be loaded",cause);
+    });
+    return ()=>{active=false};
+  },[]);
+
+  useEffect(()=>{
+    let active=true;
+    fetch("/api/products").then(async(response)=>{
+      const data=await response.json().catch(()=>null);
+      if(!response.ok)throw new Error(data?.error??"Unable to load marketplace products");
+      return data as HomeProduct[];
+    }).then((items)=>{if(active)setHomeProducts(items)}).catch((cause:unknown)=>{
+      if(active)setProductError(cause instanceof Error?cause.message:"Unable to load marketplace products");
+    });
+    return ()=>{active=false};
+  },[]);
+
+  async function subscribe(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();setNewsletterStatus("");setNewsletterError("");
+    try {
+      const response=await fetch("/api/newsletter",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:newsletterEmail})});
+      const data=await response.json().catch(()=>null);
+      if(!response.ok)throw new Error(data?.error??"Unable to subscribe right now");
+      setNewsletterStatus("You are subscribed to product updates.");
+      setNewsletterEmail("");
+    } catch(cause:unknown) {
+      setNewsletterError(cause instanceof Error?cause.message:"Unable to subscribe right now");
+    }
+  }
 
   return (
     <main className="site-shell">
       <div className="announcement">
-        <span>📣 <b>Limited Time Offer:</b> Get <strong>30% OFF</strong> on all EA Products! Use Code: <b>AXN30</b></span>
-        <div className="countdown"><b>Ends In:</b><span>02d</span><span>12h</span><span>45m</span><span>30s</span></div>
+        <span>Explore verified trading products for MetaTrader and TradingView.</span>
         <div className="utility-links"><a href="#support">Help</a><i/><a href="#documentation">Documentation</a><i/><a href="#support">Support</a><Headphones size={13}/></div>
       </div>
 
@@ -67,12 +134,14 @@ export default function Home() {
             <Link href="/products?platform=MT5">Solutions <ChevronDown size={13}/></Link>
             <Link href="/documentation">Resources <ChevronDown size={13}/></Link>
             <Link href="/about">About Us</Link><Link href="/contact">Contact</Link>
+            {account&&<div className="mobile-account-links"><Link href="/dashboard">My account</Link>{isAdmin&&<Link href="/admin">Admin panel</Link>}<button type="button" onClick={()=>void signOut()}>Sign out</button></div>}
           </nav>
           <div className="nav-actions">
             <button className="icon-button" aria-label="Search" onClick={()=>setSearchOpen(!searchOpen)}><Search size={16}/></button>
-            {searchOpen && <form className="search-pop" onSubmit={(event)=>event.preventDefault()}><input autoFocus aria-label="Search products" placeholder="Search products..."/></form>}
-            <Link className="cart-button" href="/cart" aria-label="Shopping cart"><ShoppingCart size={17}/><span>2</span></Link>
-            <Link className="login-button" href="/dashboard"><UserRound size={15}/> Login / Register</Link>
+            {searchOpen && <form className="search-pop" action="/marketplace"><input name="q" autoFocus aria-label="Search products" placeholder="Search products..."/></form>}
+            <Link className="cart-button" href="/cart" aria-label="Shopping cart"><ShoppingCart size={17}/>{cartCount!==null&&<span>{cartCount}</span>}</Link>
+            {accountLoaded&&account?<><Link className="login-button" href="/dashboard"><UserRound size={15}/> My Account</Link>{isAdmin&&<Link className="login-button" href="/admin">Admin</Link>}<button className="login-button" type="button" onClick={()=>void signOut()}>Sign out</button></>:accountLoaded&&!accountError?<Link className="login-button" href="/login"><UserRound size={15}/> Login / Register</Link>:null}
+            {(accountError||logoutError)&&<span role="alert">{accountError||logoutError}</span>}
             <button className="menu-button" aria-label="Toggle menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X/>:<Menu/>}</button>
           </div>
         </div>
@@ -86,7 +155,7 @@ export default function Home() {
             <p>Discover premium trading algorithms, Expert Advisors,<br className="desktop-break"/> indicators and advanced trading tools built for modern traders.</p>
             <div className="hero-buttons">
               <Link className="primary-button" href="/products"><Zap size={15} fill="currentColor"/> Explore Products <ArrowRight size={15}/></Link>
-              <a className="secondary-button" href="#experts"><BarChart3 size={16}/> Browse Expert Advisors</a>
+              <Link className="secondary-button" href="/products?category=MT5%20Expert%20Advisors"><BarChart3 size={16}/> Browse Expert Advisors</Link>
             </div>
             <div className="trust-row">
               <span><ShieldCheck size={21}/><small><b>100% Secure</b><br/>Payments</small></span>
@@ -123,38 +192,40 @@ export default function Home() {
 
       <section className="featured" id="products">
         <div className="section-heading"><div><h2>Featured Products</h2><p>Premium tools for professional traders</p></div><Link href="/products" className="outline-button">View All Products <ArrowRight size={14}/></Link></div>
+        {productError&&<p role="alert">{productError}</p>}
         <div className="product-grid">
-          {products.map((product)=>(
-            <motion.article className="product-card" key={product.name} whileHover={{y:-5}} transition={{duration:.2}}>
+          {homeProducts.slice(0,4).map((product)=>(
+            <motion.article className="product-card" key={product.slug} whileHover={{y:-5}} transition={{duration:.2}}>
               <span className={`product-badge badge-${product.color}`}>{product.badge}</span><ProductArt color={product.color}/>
               <div className="product-info">
                 <h3>{product.name}</h3><p>{product.copy}</p>
-                <div className="tags"><span>{product.type}</span><span>{product.extra}</span></div>
-                <div className="rating"><small>No published rating</small></div>
-                <div className="price-row"><strong>{product.price}</strong><del>{product.old}</del><em>-25%</em><Link href={`/product/${["gold-scalper-pro-ea","smart-trend-ea","smc-fvg-indicator","orb-strategy-pro"][products.indexOf(product)]}`}>Buy Now <ArrowRight size={10}/></Link></div>
+                <div className="tags"><span>{product.platform}</span><span>{product.extra}</span></div>
+                <div className="rating"><small>{product.rating===null?"No published rating":`${product.rating.toFixed(1)} / 5 · ${product.reviewCount} reviews`}</small></div>
+                <div className="price-row"><strong>${product.price.toFixed(2)}</strong>{product.oldPrice!==null&&<del>${product.oldPrice.toFixed(2)}</del>}<Link href={`/products/${product.slug}`}>View product <ArrowRight size={10}/></Link></div>
               </div>
             </motion.article>
           ))}
+          {!productError&&homeProducts.length===0&&<p>No products are currently published.</p>}
         </div>
       </section>
 
       <section className="categories" id="solutions">
-        {categories.map((category)=>{const Icon=category.icon;return <a href="#marketplace" className={category.special?"category special":"category"} key={category.label}><Icon size={23}/><span>{category.label}</span>{category.special&&<Gift className="gift-icon" size={32}/>}</a>})}
+        {categories.map((category)=>{const Icon=category.icon;const href=category.special?"/products":`/products?category=${encodeURIComponent(category.label)}`;return <Link href={href} className={category.special?"category special":"category"} key={category.label}><Icon size={23}/><span>{category.label}</span>{category.special&&<Gift className="gift-icon" size={32}/>}</Link>})}
       </section>
 
       <section className="home-section best-sellers">
-        <div className="section-heading"><div><h2>Best Selling Products</h2><p>Popular Expert Advisors and trading tools</p></div><Link href="/products?sort=best-selling" className="outline-button">Explore Best Sellers <ArrowRight size={14}/></Link></div>
-        <div className="mini-product-row">{products.slice(0,3).map((product)=><article className="mini-product" key={product.name}><span>{product.badge}</span><h3>{product.name}</h3><p>{product.type} · {product.extra}</p><strong>{product.price}</strong><Link href={`/products/${["gold-scalper-pro-ea","smart-trend-ea","smc-fvg-indicator"][products.slice(0,3).indexOf(product)]}`}>View Product</Link></article>)}</div>
+        <div className="section-heading"><div><h2>Explore Products</h2><p>Browse published Expert Advisors and trading tools</p></div><Link href="/products" className="outline-button">Explore Marketplace <ArrowRight size={14}/></Link></div>
+        <div className="mini-product-row">{homeProducts.slice(0,3).map((product)=><article className="mini-product" key={product.slug}><span>{product.badge}</span><h3>{product.name}</h3><p>{product.platform} · {product.extra}</p><strong>${product.price.toFixed(2)}</strong><Link href={`/products/${product.slug}`}>View Product</Link></article>)}</div>
       </section>
 
       <section className="home-section new-arrivals">
         <div className="section-heading"><div><h2>New Arrivals</h2><p>Recently released EA and indicator updates</p></div><Link href="/updates" className="outline-button">View Updates <ArrowRight size={14}/></Link></div>
-        <div className="mini-product-row">{[products[2],products[3],products[1]].map((product)=><article className="mini-product" key={product.name}><span>New Release</span><h3>{product.name}</h3><p>{product.type} · {product.extra}</p><strong>{product.price}</strong><Link href={`/products/${["smc-fvg-indicator","orb-strategy-pro","smart-trend-ea"][[products[2],products[3],products[1]].indexOf(product)]}`}>View Product</Link></article>)}</div>
+        <div className="mini-product-row">{homeProducts.slice(0,3).map((product)=><article className="mini-product" key={product.slug}><span>Recently added</span><h3>{product.name}</h3><p>{product.platform} · {product.extra}</p><strong>${product.price.toFixed(2)}</strong><Link href={`/products/${product.slug}`}>View Product</Link></article>)}</div>
       </section>
 
       <section className="home-section comparison-section">
         <div className="section-heading"><div><h2>Compare Trading Products</h2><p>Select the right platform and pricing model</p></div></div>
-        <div className="comparison-table"><div className="comparison-head"><b>Product</b><b>Platform</b><b>Timeframe</b><b>License</b><b>Price</b></div><div><span>Gold Scalper Pro EA</span><span>MT5</span><span>Configurable</span><span>Lifetime</span><strong>$49.99</strong></div><div><span>Smart Trend EA</span><span>MT5</span><span>Configurable</span><span>Lifetime</span><strong>$59.99</strong></div><div><span>ORB Strategy Pro</span><span>TradingView</span><span>Configurable</span><span>One-time</span><strong>$24.99</strong></div></div>
+        <div className="comparison-table"><div className="comparison-head"><b>Product</b><b>Platform</b><b>Timeframe</b><b>License</b><b>Price</b></div>{homeProducts.slice(0,3).map((product)=><div key={product.slug}><span>{product.name}</span><span>{product.platform}</span><span>See product details</span><span>See license terms</span><strong>${product.price.toFixed(2)}</strong></div>)}</div>
       </section>
 
       <section className="proof-strip"><article className="why"><h3>Why Choose AXENTRALAB?</h3><div className="benefits"><span><ShieldCheck/><b>Secure Downloads</b></span><span><Gem/><b>Verified Payments</b></span><span><Zap/><b>License Management</b></span><span><RefreshCw/><b>Free Product Updates</b></span><span><Headphones/><b>Professional Support</b></span></div></article></section>
@@ -171,7 +242,7 @@ export default function Home() {
 
       <section className="home-section customer-reviews">
         <div className="section-heading"><div><h2>Customer Reviews</h2><p>Verified purchase reviews</p></div></div>
-        <div className="reviews-empty">No published verified customer reviews yet.</div>
+        <div className="reviews-empty">{homeReviews.length?homeReviews.map((review)=><article key={review.id}><b>{review.rating}/5 · {review.name}</b><p>{review.content}</p><Link href={`/products/${review.productSlug}`}>{review.productName}</Link></article>):"No published verified customer reviews yet."}</div>
       </section>
 
       <section className="home-section faq-preview">
@@ -179,7 +250,7 @@ export default function Home() {
         <div className="faq-preview-grid"><details><summary>How do I install an EA?</summary><p>Follow the installation guide included with each product.</p></details><details><summary>How does license activation work?</summary><p>License terms and activation steps are listed on the product page.</p></details><details><summary>How are payments verified?</summary><p>Paid access is granted only after server-side payment verification.</p></details><details><summary>Can I request a refund?</summary><p>Refund eligibility follows the published refund policy.</p></details></div>
       </section>
 
-      <section className="newsletter"><div><span>AXENTRALAB COMMUNITY</span><h2>Get EA releases and special offers</h2><p>Subscribe to verified product updates and marketplace announcements.</p></div><form onSubmit={(event)=>event.preventDefault()}><input type="email" required placeholder="Email address" aria-label="Email address"/><button type="submit">Subscribe</button></form></section>
+      <section className="newsletter"><div><span>AXENTRALAB COMMUNITY</span><h2>Get EA releases and special offers</h2><p>Subscribe to verified product updates and marketplace announcements.</p></div><form onSubmit={subscribe}><input type="email" required value={newsletterEmail} onChange={(event)=>setNewsletterEmail(event.target.value)} placeholder="Email address" aria-label="Email address"/><button type="submit">Subscribe</button>{(newsletterStatus||newsletterError)&&<p role={newsletterError?"alert":"status"}>{newsletterError||newsletterStatus}</p>}</form></section>
 
       <footer className="footer" id="contact">
         <Logo/><nav><Link href="/">Home</Link><i/><Link href="/products">Products</Link><i/><Link href="/about">About Us</Link><i/><Link href="/help">Support</Link><i/><Link href="/terms">Legal</Link><i/><Link href="/contact">Contact</Link></nav>

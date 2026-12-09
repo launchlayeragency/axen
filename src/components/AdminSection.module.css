@@ -1,0 +1,178 @@
+.management {
+  width: min(1216px, calc(100% - 56px));
+  margin: 28px auto 60px;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.row,
+.card {
+  min-width: 0;
+  border: 1px solid #293251;
+  border-radius: 9px;
+  background: #10162b;
+  padding: 14px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.row > div {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.row small,
+.card small {
+  color: #9da8c2;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.row input,
+.row select,
+.row > select {
+  min-width: 90px;
+  height: 36px;
+  border: 1px solid #303956;
+  border-radius: 7px;
+  background: #0e1427;
+  color: #fff;
+  padding: 0 9px;
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+}
+
+.card p {
+  margin: 0;
+  color: #b6bfd3;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.form {
+  margin: 14px 0;
+}
+
+.form h2,
+.management h2 {
+  margin-top: 0;
+  font-size: 16px;
+}
+
+.form > label {
+  display: grid;
+  gap: 6px;
+  max-width: 520px;
+  color: #abb5ca;
+  font-size: 11px;
+}
+
+.form > label input {
+  height: 39px;
+  border: 1px solid #303956;
+  border-radius: 7px;
+  background: #0d1325;
+  color: #fff;
+  padding: 0 10px;
+}
+
+.note {
+  border: 1px solid #39456a;
+  border-radius: 8px;
+  background: #141a30;
+  padding: 12px;
+  color: #b6bfd3;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.state {
+  width: max-content;
+  border-radius: 12px;
+  background: #343044;
+  padding: 5px 8px;
+  color: #d5c7ff;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.ready {
+  background: #12382d;
+  color: #81e7ba;
+}
+
+.missing {
+  background: #351d2c;
+  color: #ffb5c8;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions button,
+.row button {
+  min-height: 32px;
+}
+
+.reply {
+  display: flex;
+  gap: 8px;
+}
+
+.reply textarea {
+  min-height: 64px;
+  flex: 1;
+  border: 1px solid #303956;
+  border-radius: 7px;
+  background: #0d1325;
+  color: #fff;
+  padding: 10px;
+  resize: vertical;
+}
+
+.message {
+  margin: 0;
+  border-left: 2px solid #5b65a0;
+  background: #141a30;
+  padding: 10px 12px;
+  color: #c3cbe0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.message small {
+  display: block;
+  margin-top: 5px;
+}
+
+@media (max-width: 760px) {
+  .management {
+    width: calc(100% - 28px);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .row > div {
+    grid-column: 1 / -1;
+  }
+}
