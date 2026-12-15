@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { Check, Download, Heart, ShieldCheck, ShoppingCart } from "lucide-react";
+import { Check, Heart, ShieldCheck, ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
@@ -156,12 +156,12 @@ export function ProductDetails({ slug }: { slug:string }) {
             <div className="detail-actions"><button className="buy-button" type="button" disabled={addingToCart} onClick={()=>addToCart(true)}>{addingToCart?"Working…":"Buy Now"}</button><button className="cart-button-detail" type="button" disabled={addingToCart} onClick={()=>addToCart()}><ShoppingCart size={16}/>Add to Cart</button><button className="cart-button-detail" type="button" onClick={()=>void addToWishlist()}><Heart size={16}/>Wishlist</button></div>
             {error&&<p role="alert">{error}</p>}
             {wishlistMessage&&<p role="status">{wishlistMessage}</p>}
-            <div className="secure-note"><ShieldCheck size={17}/> Secure checkout · Instant digital download</div>
+            <div className="secure-note"><ShieldCheck size={17}/> Secure checkout · Private downloads and license management</div>
           </div>
         </section>
         <section className="detail-sections">
-          <article><h2>Product Features</h2><p>{product.summary || product.copy}</p><div className="feature-grid">{["Flexible risk controls","Easy installation","Product updates","Customer support"].map(feature=><span key={feature}><Check size={15}/>{feature}</span>)}</div></article>
-          <article><h2>Included with Your Purchase</h2><div className="included-grid"><span><Download/>Digital software file</span><span><ShieldCheck/>License documentation</span><span><Check/>Installation guide</span></div></article>
+          <article><h2>Product Details</h2><p>{product.summary || product.copy}</p><div className="feature-grid">{["Platform compatibility","Private file delivery","License management","Customer support"].map(feature=><span key={feature}><Check size={15}/>{feature}</span>)}</div></article>
+          <article><h2>Included with Your Purchase</h2><div className="included-grid"><span><ShieldCheck/>Secure checkout</span><span><Check/>Product license</span><span><Check/>Private download access</span></div></article>
           <article><h2>Verified customer reviews</h2>{reviews.length?reviews.map((review)=><div key={review.id}><b>{review.name} · {review.rating}/5</b><p>{review.content}</p></div>):<p>No published verified customer reviews yet.</p>}<form onSubmit={submitReview}><label>Rating<select value={reviewRating} onChange={(event)=>setReviewRating(Number(event.target.value))}><option value={5}>5 stars</option><option value={4}>4 stars</option><option value={3}>3 stars</option><option value={2}>2 stars</option><option value={1}>1 star</option></select></label><label>Your review<textarea value={reviewContent} onChange={(event)=>setReviewContent(event.target.value)} minLength={10} maxLength={2000} required rows={4}/></label><button type="submit">Submit verified review</button>{reviewError&&<p role="alert">{reviewError}</p>}{reviewMessage&&<p role="status">{reviewMessage}</p>}</form></article>
           <article className="risk-warning"><b>Trading risk disclaimer</b><p>Past performance does not guarantee future results. Trading involves significant financial risk.</p></article>
         </section>

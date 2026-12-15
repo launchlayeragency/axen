@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
+import { getPublishBlockReason } from "@/lib/product-publishing";
 
 const productSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -25,9 +26,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const parsed = productSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Invalid product details", details: parsed.error.flatten() }, { status: 400 });
 
-  const existing = await prisma.product.findUnique({ where: { id }, include: { category: true } });
+  const existing = await prisma.product.findUnique({
+    where: { id },
+    include: {
+      category: true,
+      files: { select: { id: true } },
+      versions: { select: { id: true } },
+    },
+  });
   if (!existing) return Response.json({ error: "Product not found" }, { status: 404 });
   const data = parsed.data;
+  const publishBlockReason = getPublishBlockReason(data.published, existing.files.length + existing.versions.length);
+  if (publishBlockReason) return Response.json({ error: publishBlockReason }, { status: 409 });
+
   const categorySlug = data.category.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const category = await prisma.productCategory.upsert({
     where: { slug: categorySlug },

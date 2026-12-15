@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
+import { getPublishBlockReason } from "@/lib/product-publishing";
 
 const productSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -50,6 +51,9 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: "Invalid product details", details: parsed.error.flatten() }, { status: 400 });
 
   const data = parsed.data;
+  const publishBlockReason = getPublishBlockReason(data.published, 0);
+  if (publishBlockReason) return Response.json({ error: publishBlockReason }, { status: 409 });
+
   const slugBase = data.name.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
   const categorySlug = data.category.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

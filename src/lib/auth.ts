@@ -9,10 +9,10 @@ function secret() {
   return new TextEncoder().encode(value);
 }
 
-export async function createSession(userId: string, role: string) {
+export async function createSession(userId: string, role: string, sessionVersion = 0) {
   const key = secret();
   if (!key) throw new Error("AUTH_SECRET is not configured");
-  const token = await new SignJWT({ role }).setProtectedHeader({ alg: "HS256" }).setSubject(userId).setIssuedAt().setExpirationTime("7d").sign(key);
+  const token = await new SignJWT({ role, sessionVersion }).setProtectedHeader({ alg: "HS256" }).setSubject(userId).setIssuedAt().setExpirationTime("7d").sign(key);
   const cookieStore = await cookies();
   cookieStore.set(cookieName, token, {
     httpOnly: true,
@@ -31,7 +31,7 @@ export async function getSession() {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key);
-    return { userId: payload.sub, role: payload.role as string };
+    return { userId: payload.sub, role: payload.role as string, sessionVersion: payload.sessionVersion as number | undefined };
   } catch {
     return null;
   }

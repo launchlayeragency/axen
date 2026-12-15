@@ -27,12 +27,12 @@ type HomeProduct = {
 type HomeReview = { id: string; name: string; rating: number; content: string; productName: string; productSlug: string };
 
 const categories = [
-  { label:"MT5 Expert Advisors", icon:Activity },
-  { label:"MT5 Indicators", icon:BarChart3 },
-  { label:"MT4 Expert Advisors", icon:Activity },
-  { label:"TradingView Scripts", icon:Activity },
-  { label:"Trading Tools", icon:Wrench },
-  { label:"Education", icon:GraduationCap },
+  { label:"Gold Trading Bots", icon:Activity },
+  { label:"Forex Trading Bots", icon:BarChart3 },
+  { label:"Scalping Bots", icon:Zap },
+  { label:"Trend Following Bots", icon:Activity },
+  { label:"Breakout Bots", icon:Wrench },
+  { label:"Multi-Strategy Bots", icon:GraduationCap },
   { label:"Special Offers", icon:Gift, special:true },
 ];
 
@@ -151,17 +151,17 @@ export default function Home() {
         <div className="market-grid" aria-hidden="true"/>
         <div className="hero-inner">
           <motion.div className="hero-copy" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.65}}>
-            <h1>Trade Smarter.<br/><span>Automate Better.</span></h1>
-            <p>Discover premium trading algorithms, Expert Advisors,<br className="desktop-break"/> indicators and advanced trading tools built for modern traders.</p>
+            <h1>Trading Tools.<br/><span>Built for Your Workflow.</span></h1>
+            <p>Explore trading software, Expert Advisors and indicators for compatible platforms,<br className="desktop-break"/> with secure checkout, private downloads and license management.</p>
             <div className="hero-buttons">
               <Link className="primary-button" href="/products"><Zap size={15} fill="currentColor"/> Explore Products <ArrowRight size={15}/></Link>
-              <Link className="secondary-button" href="/products?category=MT5%20Expert%20Advisors"><BarChart3 size={16}/> Browse Expert Advisors</Link>
+              <Link className="secondary-button" href="/dashboard"><BarChart3 size={16}/> Open Customer Dashboard</Link>
             </div>
             <div className="trust-row">
-              <span><ShieldCheck size={21}/><small><b>100% Secure</b><br/>Payments</small></span>
-              <span><Bolt size={21} fill="currentColor"/><small><b>Instant</b><br/>Downloads</small></span>
+              <span><ShieldCheck size={21}/><small><b>Secure</b><br/>Account Access</small></span>
+              <span><Bolt size={21} fill="currentColor"/><small><b>Private</b><br/>File Delivery</small></span>
               <span><Headphones size={21}/><small><b>Professional</b><br/>Support</small></span>
-              <span><Star size={20} fill="currentColor"/><small><b>Verified</b><br/>Customer Reviews</small></span>
+              <span><Star size={20} fill="currentColor"/><small><b>Clear</b><br/>Product Details</small></span>
             </div>
           </motion.div>
 
@@ -184,14 +184,14 @@ export default function Home() {
       </section>
 
       <section className="trust-stats" aria-label="Platform highlights">
-        <article><strong>Digital Catalog</strong><span>Trading Products</span></article>
-        <article><strong>24/7</strong><span>Download Access</span></article>
-        <article><strong>Secure</strong><span>Payment System</span></article>
-        <article><strong>Fast</strong><span>Customer Support</span></article>
+        <article><strong>Private Files</strong><span>Secure Product Delivery</span></article>
+        <article><strong>MT4 / MT5</strong><span>Product Compatibility</span></article>
+        <article><strong>Verified</strong><span>Server-side Payments</span></article>
+        <article><strong>License</strong><span>Account Management</span></article>
       </section>
 
       <section className="featured" id="products">
-        <div className="section-heading"><div><h2>Featured Products</h2><p>Premium tools for professional traders</p></div><Link href="/products" className="outline-button">View All Products <ArrowRight size={14}/></Link></div>
+        <div className="section-heading"><div><h2>Featured Trading Products</h2><p>Trading software and tools for compatible platforms</p></div><Link href="/products" className="outline-button">View All Products <ArrowRight size={14}/></Link></div>
         {productError&&<p role="alert">{productError}</p>}
         <div className="product-grid">
           {homeProducts.slice(0,4).map((product)=>(
@@ -214,25 +214,25 @@ export default function Home() {
       </section>
 
       <section className="home-section best-sellers">
-        <div className="section-heading"><div><h2>Explore Products</h2><p>Browse published Expert Advisors and trading tools</p></div><Link href="/products" className="outline-button">Explore Marketplace <ArrowRight size={14}/></Link></div>
+        <div className="section-heading"><div><h2>Explore Trading Software</h2><p>Compare products, platform compatibility and pricing</p></div><Link href="/products" className="outline-button">Explore Marketplace <ArrowRight size={14}/></Link></div>
         <div className="mini-product-row">{homeProducts.slice(0,3).map((product)=><article className="mini-product" key={product.slug}><span>{product.badge}</span><h3>{product.name}</h3><p>{product.platform} · {product.extra}</p><strong>${product.price.toFixed(2)}</strong><Link href={`/products/${product.slug}`}>View Product</Link></article>)}</div>
       </section>
 
       <section className="home-section new-arrivals">
-        <div className="section-heading"><div><h2>New Arrivals</h2><p>Recently released EA and indicator updates</p></div><Link href="/updates" className="outline-button">View Updates <ArrowRight size={14}/></Link></div>
+        <div className="section-heading"><div><h2>New Products</h2><p>Recently released trading software and updates</p></div><Link href="/updates" className="outline-button">View Updates <ArrowRight size={14}/></Link></div>
         <div className="mini-product-row">{homeProducts.slice(0,3).map((product)=><article className="mini-product" key={product.slug}><span>Recently added</span><h3>{product.name}</h3><p>{product.platform} · {product.extra}</p><strong>${product.price.toFixed(2)}</strong><Link href={`/products/${product.slug}`}>View Product</Link></article>)}</div>
       </section>
 
       <section className="home-section comparison-section">
-        <div className="section-heading"><div><h2>Compare Trading Products</h2><p>Select the right platform and pricing model</p></div></div>
-        <div className="comparison-table"><div className="comparison-head"><b>Product</b><b>Platform</b><b>Timeframe</b><b>License</b><b>Price</b></div>{homeProducts.slice(0,3).map((product)=><div key={product.slug}><span>{product.name}</span><span>{product.platform}</span><span>See product details</span><span>See license terms</span><strong>${product.price.toFixed(2)}</strong></div>)}</div>
+        <div className="section-heading"><div><h2>Compare Trading Products</h2><p>Review platform compatibility, included license and pricing</p></div></div>
+        <div className="comparison-table"><div className="comparison-head"><b>Product</b><b>Platform</b><b>Compatibility</b><b>License</b><b>Price</b></div>{homeProducts.slice(0,3).map((product)=><div key={product.slug}><span>{product.name}</span><span>{product.platform}</span><span>{product.extra}</span><span>Included</span><strong>${product.price.toFixed(2)}</strong></div>)}</div>
       </section>
 
-      <section className="proof-strip"><article className="why"><h3>Why Choose AXENTRALAB?</h3><div className="benefits"><span><ShieldCheck/><b>Secure Downloads</b></span><span><Gem/><b>Verified Payments</b></span><span><Zap/><b>License Management</b></span><span><RefreshCw/><b>Free Product Updates</b></span><span><Headphones/><b>Professional Support</b></span></div></article></section>
+      <section className="proof-strip"><article className="why"><h3>Why Choose AXENTRALAB?</h3><div className="benefits"><span><ShieldCheck/><b>Secure Accounts</b></span><span><Gem/><b>Verified Payments</b></span><span><Zap/><b>Private Downloads</b></span><span><RefreshCw/><b>License Management</b></span><span><Headphones/><b>Professional Support</b></span></div></article></section>
 
       <section className="home-section how-it-works">
-        <div className="section-heading"><div><h2>How It Works</h2><p>From product selection to activation</p></div></div>
-        <div className="steps-row">{[["1","Choose Your Product"],["2","Complete Secure Payment"],["3","Download Your EA"],["4","Activate Your License"],["5","Start Using Your Software"]].map(([number,label])=><article key={number}><strong>{number}</strong><span>{label}</span></article>)}</div>
+        <div className="section-heading"><div><h2>How It Works</h2><p>From choosing a product to secure download and license activation</p></div></div>
+        <div className="steps-row">{[["1","Choose a Product"],["2","Complete Secure Payment"],["3","Download Your Files"],["4","Activate Your License"],["5","Follow Product Setup Guide"]].map(([number,label])=><article key={number}><strong>{number}</strong><span>{label}</span></article>)}</div>
       </section>
 
       <section className="home-section performance-showcase">
@@ -241,16 +241,16 @@ export default function Home() {
       </section>
 
       <section className="home-section customer-reviews">
-        <div className="section-heading"><div><h2>Customer Reviews</h2><p>Verified purchase reviews</p></div></div>
+        <div className="section-heading"><div><h2>Customer Reviews</h2><p>Reviews from verified purchases</p></div></div>
         <div className="reviews-empty">{homeReviews.length?homeReviews.map((review)=><article key={review.id}><b>{review.rating}/5 · {review.name}</b><p>{review.content}</p><Link href={`/products/${review.productSlug}`}>{review.productName}</Link></article>):"No published verified customer reviews yet."}</div>
       </section>
 
       <section className="home-section faq-preview">
-        <div className="section-heading"><div><h2>Frequently Asked Questions</h2><p>Installation, licenses, payment, refunds and updates</p></div><Link href="/help" className="outline-button">Open Help Center <ArrowRight size={14}/></Link></div>
-        <div className="faq-preview-grid"><details><summary>How do I install an EA?</summary><p>Follow the installation guide included with each product.</p></details><details><summary>How does license activation work?</summary><p>License terms and activation steps are listed on the product page.</p></details><details><summary>How are payments verified?</summary><p>Paid access is granted only after server-side payment verification.</p></details><details><summary>Can I request a refund?</summary><p>Refund eligibility follows the published refund policy.</p></details></div>
+        <div className="section-heading"><div><h2>Frequently Asked Questions</h2><p>Purchases, downloads, licenses and support</p></div><Link href="/help" className="outline-button">Open Help Center <ArrowRight size={14}/></Link></div>
+        <div className="faq-preview-grid"><details><summary>Do I receive EA files?</summary><p>Products with downloadable files provide private download access after payment is confirmed. License details are available in your account.</p></details><details><summary>How do I connect MetaTrader 5?</summary><p>Use the Trading Accounts area when the MT5 integration is configured for the service.</p></details><details><summary>How are payments verified?</summary><p>Paid access is granted only after server-side payment verification.</p></details><details><summary>Where can I get product setup help?</summary><p>Review the product documentation or contact support from your account.</p></details></div>
       </section>
 
-      <section className="newsletter"><div><span>AXENTRALAB COMMUNITY</span><h2>Get EA releases and special offers</h2><p>Subscribe to verified product updates and marketplace announcements.</p></div><form onSubmit={subscribe}><input type="email" required value={newsletterEmail} onChange={(event)=>setNewsletterEmail(event.target.value)} placeholder="Email address" aria-label="Email address"/><button type="submit">Subscribe</button>{(newsletterStatus||newsletterError)&&<p role={newsletterError?"alert":"status"}>{newsletterError||newsletterStatus}</p>}</form></section>
+      <section className="newsletter"><div><span>AXENTRALAB COMMUNITY</span><h2>Get bot releases and platform updates</h2><p>Subscribe to managed strategy announcements and trading platform news.</p></div><form onSubmit={subscribe}><input type="email" required value={newsletterEmail} onChange={(event)=>setNewsletterEmail(event.target.value)} placeholder="Email address" aria-label="Email address"/><button type="submit">Subscribe</button>{(newsletterStatus||newsletterError)&&<p role={newsletterError?"alert":"status"}>{newsletterError||newsletterStatus}</p>}</form></section>
 
       <footer className="footer" id="contact">
         <Logo/><nav><Link href="/">Home</Link><i/><Link href="/products">Products</Link><i/><Link href="/about">About Us</Link><i/><Link href="/help">Support</Link><i/><Link href="/terms">Legal</Link><i/><Link href="/contact">Contact</Link></nav>

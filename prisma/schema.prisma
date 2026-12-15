@@ -38,6 +38,14 @@ enum LicenseStatus {
   REVOKED
 }
 
+enum Mt5AccountStatus {
+  PENDING
+  CONNECTING
+  CONNECTED
+  DISCONNECTED
+  ERROR
+}
+
 model User {
   id             String          @id @default(cuid())
   email          String          @unique
@@ -45,6 +53,9 @@ model User {
   passwordHash   String
   role           Role            @default(CUSTOMER)
   emailVerified  DateTime?
+  totpEnabled    Boolean         @default(false)
+  totpSecretEncrypted String?
+  sessionVersion Int             @default(0)
   suspended      Boolean         @default(false)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
@@ -55,6 +66,7 @@ model User {
   wishlists      Wishlist[]
   supportTickets SupportTicket[]
   auditLogs      AuditLog[]      @relation("AuditActor")
+  mt5Accounts    Mt5Account[]
 }
 
 model ProductCategory {
@@ -320,6 +332,53 @@ model Notification {
   createdAt DateTime @default(now())
 
   @@index([userId, read, createdAt])
+}
+
+model Mt5Account {
+  id                    String           @id @default(cuid())
+  userId                String
+  user                  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brokerName            String
+  serverName            String
+  loginNumber           String
+  tradingPasswordEncrypted String?
+  accountCurrency       String?
+  accountType           String?
+  leverage              Int?
+  balance               Decimal?         @db.Decimal(18, 8)
+  equity                Decimal?         @db.Decimal(18, 8)
+  status                Mt5AccountStatus @default(PENDING)
+  workerId              String?
+  lastConnectedAt       DateTime?
+  lastVerifiedAt        DateTime?
+  lastError             String?
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  @@index([userId, status])
+  @@unique([userId, serverName, loginNumber])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, expiresAt])
 }
 
 model AuditLog {

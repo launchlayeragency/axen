@@ -2,7 +2,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 
 const faqs=[
-["How will I receive a purchased product?","After payment verification, approved purchases appear in My Downloads with a secure, time-limited link."],
+["How do I use a purchased trading product?","After the payment is verified, available product files and license details appear in your account. Follow the product's setup guide before using it."],
 ["Can I use my product on multiple accounts?","Activation limits depend on the specific product license. Check the product page or request a reset from support."],
 ["Do you provide installation help?","Yes. Each digital product includes installation information and our support team can assist."],
 ["Does past performance guarantee future results?","No. Trading software cannot guarantee returns, and trading involves significant financial risk."]

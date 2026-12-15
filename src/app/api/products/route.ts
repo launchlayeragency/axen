@@ -45,7 +45,9 @@ export async function GET(request: Request) {
   const query = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   if (query.length > 100) return Response.json({ error: "Search query is too long" }, { status: 400 });
   if (!process.env.DATABASE_URL) return Response.json({ error: "Product catalog is not configured" }, { status: 503 });
-  const items = await prisma.product.findMany({
+  let items;
+  try {
+    items = await prisma.product.findMany({
     where: {
       published: true,
       ...(query ? {
@@ -64,7 +66,11 @@ export async function GET(request: Request) {
       images: { orderBy: { sortOrder: "asc" }, take: 1 },
       reviews: { where: { verified: true, moderated: true }, select: { rating: true } },
     },
-  });
+    });
+  } catch (error) {
+    console.error("Product catalog database query failed", error instanceof Error ? error.message : "Unknown database error");
+    return Response.json({ error: "Database temporarily unavailable" }, { status: 503 });
+  }
   return Response.json(items.map(publicProduct), {
     headers: { "Cache-Control": query ? "private, no-store" : "public, max-age=60, stale-while-revalidate=300" },
   });

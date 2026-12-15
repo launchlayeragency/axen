@@ -13,17 +13,24 @@ export async function GET(request: Request) {
   if (!process.env.DATABASE_URL) return Response.json({ error: "Database is not configured" }, { status: 503 });
   const productSlug = new URL(request.url).searchParams.get("product");
   if (productSlug && productSlug.length > 160) return Response.json({ error: "Product is invalid" }, { status: 400 });
-  const product = productSlug ? await prisma.product.findFirst({
-    where: { slug: productSlug, published: true },
-    select: { id: true },
-  }) : null;
-  if (productSlug && !product) return Response.json({ error: "Product not found" }, { status: 404 });
-  const reviews = await prisma.review.findMany({
+  let product;
+  let reviews;
+  try {
+    product = productSlug ? await prisma.product.findFirst({
+      where: { slug: productSlug, published: true },
+      select: { id: true },
+    }) : null;
+    if (productSlug && !product) return Response.json({ error: "Product not found" }, { status: 404 });
+    reviews = await prisma.review.findMany({
     where: { ...(product ? { productId: product.id } : {}), verified: true, moderated: true },
     include: { user: { select: { name: true } }, product: { select: { name: true, slug: true } } },
     orderBy: { createdAt: "desc" },
     take: 12,
-  });
+    });
+  } catch (error) {
+    console.error("Review database query failed", error instanceof Error ? error.message : "Unknown database error");
+    return Response.json({ error: "Database temporarily unavailable" }, { status: 503 });
+  }
   return Response.json({ reviews: reviews.map(({ id, rating, content, createdAt, user, product: reviewProduct }) => ({
     id, rating, content, createdAt, name: user.name, productName: reviewProduct.name, productSlug: reviewProduct.slug,
   })) });

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getPrivateStorage } from "@/lib/storage";
+import { getPublishBlockReason } from "@/lib/product-publishing";
 
 const maxSize = 4 * 1024 * 1024;
 const allowedExtensions = new Set([".zip", ".ex4", ".ex5", ".mq4", ".mq5", ".pine", ".pdf"]);
@@ -111,6 +112,12 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   const access = await requireAdmin();
   if (access.response) return access.response;
   const { id } = await context.params;
+  const product = await prisma.product.findUnique({
+    where: { id },
+    select: { published: true, _count: { select: { files: true, versions: true } } },
+  });
+  if (!product) return Response.json({ error: "Product not found" }, { status: 404 });
+
   const parsed = deleteSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Specify one product file or version" }, { status: 400 });
 
@@ -122,6 +129,9 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
     : null;
   const objectKey = file?.objectKey ?? version?.objectKey;
   if (!objectKey) return Response.json({ error: "Product file not found" }, { status: 404 });
+  if (getPublishBlockReason(product.published, product._count.files + product._count.versions - 1)) {
+    return Response.json({ error: "Unpublish this product before deleting its last downloadable file" }, { status: 409 });
+  }
 
   let storage: ReturnType<typeof getPrivateStorage>;
   try {

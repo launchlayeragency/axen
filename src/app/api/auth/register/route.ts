@@ -20,6 +20,6 @@ export async function POST(request: Request) {
   const user = await prisma.user.create({
     data: { name: parsed.data.name, email: parsed.data.email, passwordHash: passwordHash },
   });
-  await createSession(user.id, user.role);
+  await createSession(user.id, user.role, user.sessionVersion);
   return Response.json({ id: user.id, name: user.name, email: user.email, role: user.role }, { status: 201 });
 }

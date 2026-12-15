@@ -37,7 +37,7 @@ export function AppHeader() {
         </Link>
         <nav className={open ? "nav open" : "nav"} aria-label="Main navigation">
           <Link href="/">Home</Link>
-          <Link href="/products">Marketplace</Link>
+          <Link href="/products">Bot Marketplace</Link>
           <Link href="/about">About Us</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/faq">FAQ</Link>

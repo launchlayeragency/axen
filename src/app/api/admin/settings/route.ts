@@ -12,5 +12,7 @@ export async function GET() {
     paypal: has(["PAYPAL_CLIENT_ID", "PAYPAL_CLIENT_SECRET", "PAYPAL_WEBHOOK_ID"]),
     privateStorage: has(["S3_BUCKET", "S3_REGION", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"]),
     receipts: has(["RESEND_API_KEY", "EMAIL_FROM"]),
+    accountEmail: has(["RESEND_API_KEY", "EMAIL_FROM"]),
+    mt5Gateway: has(["MT5_GATEWAY_URL", "MT5_GATEWAY_SECRET"]),
   });
 }

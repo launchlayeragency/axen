@@ -38,13 +38,12 @@ export default function MarketplacePage() {
   const categories = useMemo(() => [
     "All Products",
     ...new Set([
-      "MT5 Expert Advisors",
-      "MT4 Expert Advisors",
-      "MT5 Indicators",
-      "TradingView Indicators",
-      "TradingView Strategies",
-      "Trading Tools",
-      "Educational Products",
+      "Gold Trading Bots",
+      "Forex Trading Bots",
+      "Scalping Bots",
+      "Trend Following Bots",
+      "Breakout Bots",
+      "Multi-Strategy Bots",
       ...products.map((product) => product.category),
       ...(requestedCategory ? [requestedCategory] : []),
     ]),
@@ -80,7 +79,7 @@ export default function MarketplacePage() {
   return (
     <main className="inner-page">
       <AppHeader />
-      <div className="page-hero"><div><span>AXENTRALAB MARKETPLACE</span><h1>Discover Trading Tools</h1><p>Premium software designed for modern traders.</p></div></div>
+      <div className="page-hero"><div><span>AXENTRALAB SOFTWARE MARKETPLACE</span><h1>Discover Trading Products</h1><p>Compare compatible trading software and tools, then purchase securely for private download.</p></div></div>
       <div className="marketplace-layout">
         <aside className="filter-panel">
           <div className="filter-title"><SlidersHorizontal size={16}/> Filters</div>
@@ -90,7 +89,7 @@ export default function MarketplacePage() {
           <label>Minimum Rating<select value={minimumRating} onChange={(e)=>setMinimumRating(e.target.value)}><option value="All ratings">All ratings</option><option value="4">4 stars &amp; up</option><option value="4.5">4.5 stars &amp; up</option></select></label>
         </aside>
         <section className="catalog">
-          <div className="catalog-toolbar"><label><Search size={16}/><input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Search products"/></label><span>{filtered.length} products</span><select aria-label="Sort products" value={sort} onChange={(e)=>setSort(e.target.value)}><option>Featured</option><option>Newest</option><option>Price: Low to High</option><option>Price: High to Low</option></select></div>
+          <div className="catalog-toolbar"><label><Search size={16}/><input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Search products"/></label><span>{filtered.length} products</span><select aria-label="Sort trading products" value={sort} onChange={(e)=>setSort(e.target.value)}><option>Featured</option><option>Newest</option><option>Price: Low to High</option><option>Price: High to Low</option></select></div>
           {loadError&&<p role="alert" className="marketplace-error">{loadError}</p>}
           <div className="catalog-grid">
             {filtered.map((product)=><article className="catalog-card" key={product.slug}>

@@ -45,7 +45,7 @@ type AuditLog = {
   actor: { name: string; email: string } | null;
 };
 type StoreStatus = {
-  database: boolean; authentication: boolean; siteUrl: boolean; stripe: boolean; paypal: boolean; privateStorage: boolean; receipts: boolean;
+  database: boolean; authentication: boolean; siteUrl: boolean; stripe: boolean; paypal: boolean; privateStorage: boolean; receipts: boolean; accountEmail: boolean; mt5Gateway: boolean;
 };
 type AdminData = {
   categories?: Category[];
@@ -327,6 +327,8 @@ export function AdminSection({ section }: { section: AdminSectionKey }) {
               PayPal: data.settings?.paypal,
               "Private file storage": data.settings?.privateStorage,
               "Receipt email": data.settings?.receipts,
+              "Account verification and recovery email": data.settings?.accountEmail,
+              "MT5 account gateway": data.settings?.mt5Gateway,
             }).map(([name, configured]) => <article className={styles.row} key={name}>
               <b>{name}</b><span className={`${styles.state} ${configured ? styles.ready : styles.missing}`}>{configured ? "Configured" : "Needs configuration"}</span>
             </article>)}</div>

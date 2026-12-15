@@ -87,7 +87,7 @@ export default function CheckoutPage() {
   return (
     <main className="inner-page"><AppHeader />
       <div className="simple-page-title"><span>SECURE CHECKOUT</span><h1>Complete Your Purchase</h1></div>
-      {paid ? <section className="checkout-success"><div>✓</div><h2>Payment confirmed</h2><p>Your order has been paid. Purchased downloads and license keys are now available in your account.</p><Link href="/dashboard">Open your dashboard</Link></section> :
+      {paid ? <section className="checkout-success"><div>✓</div><h2>Payment confirmed</h2><p>Your order is paid. Product downloads and license details are available in your account.</p><Link href="/dashboard">Open your dashboard</Link></section> :
       pending ? <section className="checkout-success"><h2>Payment processing</h2><p>Your payment provider is still confirming the transaction. Please refresh this page shortly before contacting support.</p><Link href="/dashboard">Check your orders</Link></section> :
       <form className="checkout-layout" onSubmit={submit}>
         <div className="checkout-form">

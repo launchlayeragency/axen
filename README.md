@@ -34,13 +34,14 @@ The website is available at `http://localhost:3000`.
 - Configure Stripe with `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Register `https://<site>/api/webhooks/stripe` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`.
 - Configure PayPal credentials, set `PAYPAL_ENVIRONMENT` to `sandbox` or `live`, and register `https://<site>/api/webhooks/paypal`; store the resulting webhook ID in `PAYPAL_WEBHOOK_ID`.
 - Configure a private S3-compatible bucket for images and product files. Product download uploads are limited to 4 MB per file by the serverless request limit.
+- Configure `MT5_GATEWAY_URL` and `MT5_GATEWAY_SECRET` for a dedicated MetaTrader 5 terminal infrastructure service. The gateway must implement signed `POST /v1/connections/verify` and `POST /v1/connections/disconnect` endpoints. Customer trading passwords are encrypted in PostgreSQL and are sent only to the gateway over the server-side HTTPS boundary.
 - The product image uploader accepts JPEG, PNG and WebP files up to 5 MB and stores them in the configured private bucket.
 - The first administrator must be promoted from the command line; public registration always creates a customer account.
 - Open `/admin` for database-backed administration. Product management supports listing CRUD, publishing, images and versioned files; Categories, Customers, Licenses, Downloads, Coupons, Reviews, Support and Audit Logs have dedicated management screens. Orders and Payments are currently operational read-only views; refunds must be performed in the payment provider because provider refund adapters are not implemented.
 - The admin Settings page reports whether required runtime integrations are configured without displaying secret values. Configure missing credentials in the hosting provider's environment settings, not in the admin UI.
-- Only publish products after valid downloadable files are uploaded.
-- A separate `LICENSE_ENCRYPTION_KEY` is recommended for encrypting issued license keys. If omitted, `AUTH_SECRET` is used; rotating the encryption key without re-encrypting existing licenses makes stored keys unreadable.
-- Set `RESEND_API_KEY` and a verified `EMAIL_FROM` address to send payment receipts. Receipt delivery is best-effort after order fulfillment; notification records remain in the customer account.
+- Create new products as drafts, upload a valid downloadable file or version, then publish. The admin API blocks publishing listings without a downloadable asset.
+- A separate `LICENSE_ENCRYPTION_KEY` is recommended for encrypting issued license keys and stored MT5 passwords. If omitted, `AUTH_SECRET` is used; rotating the active encryption key without re-encrypting existing encrypted data makes it unreadable.
+- Set `RESEND_API_KEY` and a verified `EMAIL_FROM` address for password recovery, email verification, and payment receipts. Receipt delivery is best-effort after order fulfillment; notification records remain in the customer account.
 - Binance Pay and Payoneer environment placeholders are reserved only. Those providers are disabled until merchant API access and dedicated adapters are implemented.
 - Customer checkout requires a signed-in account. Coupons are stored and validated server-side; admins can manage them through `/api/admin/coupons`.
 - Do not connect a production database to Vercel Preview deployments. Never expose payment, database, storage or license secrets to browser code.
@@ -48,7 +49,7 @@ The website is available at `http://localhost:3000`.
 ## Commands
 
 - `npm run lint` - lint TypeScript and React
-- `npm test` - run pricing and coupon validation unit tests
+- `npm test` - run checkout pricing and product publication unit tests
 - `npm run build` - create the production build
 - `npm start` - start the production server
 - `npm run db:generate` - generate Prisma Client

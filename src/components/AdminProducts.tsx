@@ -283,7 +283,7 @@ export function AdminProducts() {
             <label htmlFor="product-image">Product image (JPEG, PNG or WebP; up to 5 MB)</label>
             <div className="image-upload-row"><label className="upload-button" htmlFor="product-image"><ImagePlus size={16} />{uploading ? "Uploading…" : "Choose image"}</label><input id="product-image" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={(e) => void uploadImage(e.target.files?.[0])} />{form.imageUrl && <><span>Image uploaded</span><button type="button" className="admin-cancel" onClick={()=>updateForm("imageUrl",null)}>Remove image</button></>}</div>
           </div>
-          <label className="publish-toggle"><input type="checkbox" checked={form.published} onChange={(e) => updateForm("published", e.target.checked)} /> Publish this product on the marketplace</label>
+          <label className="publish-toggle"><input type="checkbox" checked={form.published} onChange={(e) => updateForm("published", e.target.checked)} /> Publish this product on the marketplace. Upload at least one downloadable file or version first.</label>
         </div>
         <button className="admin-save-button" type="submit" disabled={saving || uploading}>{saving ? "Saving…" : editingId ? "Save changes" : "Create product"}</button>
       </form>

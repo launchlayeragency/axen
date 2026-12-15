@@ -10,10 +10,10 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default:"AXENTRALAB — Premium Trading Technology", template:"%s | AXENTRALAB" },
-  description:"Premium trading algorithms, Expert Advisors, indicators and advanced trading tools.",
+  description:"Managed cloud trading algorithms for MetaTrader 5 accounts.",
   openGraph: {
     title:"AXENTRALAB — Premium Trading Technology",
-    description:"Premium trading algorithms, Expert Advisors, indicators and advanced trading tools.",
+    description:"Managed cloud trading algorithms for MetaTrader 5 accounts.",
     type:"website",
   },
   robots:{ index:true, follow:true },
